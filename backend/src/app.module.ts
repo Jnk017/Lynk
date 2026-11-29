@@ -5,6 +5,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { RedisModule, RedisModuleOptions } from '@nestjs-modules/ioredis';
 import configuration from './config/configuration';
+import { postgresSslOptions } from './config/postgres-ssl.config';
 
 // Entities
 import { User } from './modules/user/entities/user.entity';
@@ -78,6 +79,7 @@ import { ChannelMiddleware } from './common/channel/channel.middleware';
         username: configService.get<string>('database.username'),
         password: configService.get<string>('database.password'),
         database: configService.get<string>('database.name'),
+        ssl: postgresSslOptions(),
         entities: [
           User,
           SubscriptionPlan,
