@@ -5,6 +5,8 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { RedisModule, RedisModuleOptions } from '@nestjs-modules/ioredis';
 import configuration from './config/configuration';
+import { RuntimeSecrets } from './config/secrets/runtime-secrets';
+import { RuntimeSecretsModule } from './config/secrets/runtime-secrets.module';
 import { postgresSslOptions } from './config/postgres-ssl.config';
 
 // Entities
@@ -71,8 +73,8 @@ import { ChannelMiddleware } from './common/channel/channel.middleware';
     }),
 
     TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      useFactory: (configService: ConfigService) => ({
+      imports: [ConfigModule, RuntimeSecretsModule],
+      useFactory: (configService: ConfigService, runtime: RuntimeSecrets) => ({
         type: 'postgres',
         host: configService.get<string>('database.host'),
         port: configService.get<number>('database.port'),
@@ -113,8 +115,9 @@ import { ChannelMiddleware } from './common/channel/channel.middleware';
         synchronize:
           configService.get<boolean>('database.synchronize') === true,
         logging: configService.get<boolean>('database.logging') === true,
+        ...runtime.postgresOptions(),
       }),
-      inject: [ConfigService],
+      inject: [ConfigService, RuntimeSecrets],
     }),
 
     ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
@@ -122,17 +125,22 @@ import { ChannelMiddleware } from './common/channel/channel.middleware';
     ScheduleModule.forRoot(),
 
     RedisModule.forRootAsync({
-      imports: [ConfigModule],
-      useFactory: (configService: ConfigService): RedisModuleOptions => {
+      imports: [ConfigModule, RuntimeSecretsModule],
+      useFactory: async (
+        configService: ConfigService,
+        runtime: RuntimeSecrets,
+      ): Promise<RedisModuleOptions> => {
         const host = configService.get<string>('redis.host') || 'localhost';
         const port = configService.get<number>('redis.port') || 6379;
-        const password = configService.get<string>('redis.password');
+        const password = runtime.enabled
+          ? await runtime.redisPassword()
+          : configService.get<string>('redis.password');
         return {
           type: 'single',
           options: password ? { host, port, password } : { host, port },
         };
       },
-      inject: [ConfigService],
+      inject: [ConfigService, RuntimeSecrets],
     }),
 
     // Feature modules
