@@ -1,3 +1,5 @@
+import { credentialSource } from './secrets/runtime-secrets';
+
 const PRODUCTION = 'production';
 const MIN_SECRET_LENGTH = 32;
 
@@ -23,11 +25,15 @@ function requireStrongSecret(name: string): string {
 }
 
 export function validateProductionEnv(): void {
+  const source = credentialSource();
+
   if (process.env.NODE_ENV !== PRODUCTION) return;
 
   requireStrongSecret('JWT_ACCESS_SECRET');
   requireStrongSecret('JWT_REFRESH_SECRET');
-  requireStrongSecret('DB_PASSWORD');
+  if (source === 'env') {
+    requireStrongSecret('DB_PASSWORD');
+  }
   requireEnv('ALLOWED_ORIGINS');
   requireEnv('PI_API_KEY');
   requireEnv('PAWAPAY_API_KEY');
