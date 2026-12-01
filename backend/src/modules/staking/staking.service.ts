@@ -1,3 +1,4 @@
+import { isAlpha, requireReleaseFeature } from '../../config/release-policy';
 import {
   Injectable,
   NotFoundException,
@@ -33,6 +34,7 @@ export class StakingService {
     dateScheduledAt: Date,
     dateLocation: string,
   ): Promise<StakingContract> {
+    requireReleaseFeature('realPayments');
     if (creatorId === partnerId) {
       throw new BadRequestException('Cannot create a stake with yourself');
     }
@@ -110,6 +112,7 @@ export class StakingService {
     _lat: number,
     _lng: number,
   ): Promise<{ status: string; message: string }> {
+    requireReleaseFeature('realPayments');
     void _lat;
     void _lng;
 
@@ -169,6 +172,7 @@ export class StakingService {
    * If one party ghosted, the victim receives both stakes.
    */
   async resolveExpiredContracts(): Promise<void> {
+    if (isAlpha()) return;
     const windowCutoff = new Date(
       Date.now() - DATE_CONFIRMATION_WINDOW_HOURS * 60 * 60 * 1000,
     );

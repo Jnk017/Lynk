@@ -1,3 +1,4 @@
+import { requireReleaseFeature } from '../../config/release-policy';
 import {
   Injectable,
   BadRequestException,
@@ -219,6 +220,7 @@ export class MatchmakingService {
    * Queries 3 high-compatibility profiles and creates the session.
    */
   async startMatchmakingSession(userId: string): Promise<MatchmakingSession> {
+    requireReleaseFeature('openai');
     const user = await this.userRepository.findOne({
       where: { id: userId },
       relations: ['subscriptionPlan'],
@@ -278,6 +280,7 @@ export class MatchmakingService {
     sessionId: string,
     profileId: string,
   ): Promise<MatchmakingSession> {
+    requireReleaseFeature('openai');
     const session = await this.sessionRepository.findOne({
       where: { id: sessionId, userId },
     });
@@ -305,6 +308,7 @@ export class MatchmakingService {
     sessionId: string,
     finalProfileId: string,
   ): Promise<Match> {
+    requireReleaseFeature('openai');
     const session = await this.sessionRepository.findOne({
       where: { id: sessionId, userId },
     });

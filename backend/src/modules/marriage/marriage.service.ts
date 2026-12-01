@@ -1,3 +1,4 @@
+import { requireReleaseFeature } from '../../config/release-policy';
 import {
   Injectable,
   NotFoundException,
@@ -32,6 +33,7 @@ export class MarriageService {
     user2Id: string,
     amountPi: number,
   ): Promise<MarriageStake> {
+    requireReleaseFeature('realPayments');
     if (user1Id === user2Id) {
       throw new BadRequestException(
         'Cannot create a marriage stake with yourself',
@@ -116,6 +118,7 @@ export class MarriageService {
     marriageProofUrl: string,
     marriagePhotoUrl: string,
   ): Promise<MarriageStake> {
+    requireReleaseFeature('realPayments');
     const stake = await this.marriageRepository.findOne({
       where: { id: stakeId },
     });
@@ -144,6 +147,7 @@ export class MarriageService {
    * Applies a 10% loyalty bonus on top of the staked amount.
    */
   async releaseStake(stakeId: string): Promise<MarriageStake> {
+    requireReleaseFeature('realPayments');
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();

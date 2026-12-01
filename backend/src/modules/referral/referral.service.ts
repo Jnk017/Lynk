@@ -1,3 +1,4 @@
+import { isAlpha, requireReleaseFeature } from '../../config/release-policy';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, EntityManager } from 'typeorm';
@@ -102,9 +103,11 @@ export class ReferralService {
     if (!referralLog || referralLog.verificationPassed) return;
 
     referralLog.verificationPassed = true;
-    referralLog.countsForRevenueSharing = true;
+    referralLog.countsForRevenueSharing = !isAlpha();
     referralLog.status = ReferralStatus.VERIFIED;
     await this.referralLogRepository.save(referralLog);
+
+    if (isAlpha()) return;
 
     await this.userRepository.increment(
       { id: referralLog.referrerId },
@@ -139,6 +142,7 @@ export class ReferralService {
    */
   @Cron('0 2 1 * *')
   async distributeMonthlyDividendsCron(): Promise<void> {
+    if (isAlpha()) return;
     const result = await this.distributeMonthlyDividends();
     this.logger.log(
       `Revenue distribution cron completed for ${result.period}: ${result.status}`,
@@ -149,6 +153,9 @@ export class ReferralService {
     month?: string,
     options: RevenueDistributionOptions = {},
   ): Promise<RevenueDistributionResult> {
+    if (options.dryRun !== true) {
+      requireReleaseFeature('realPayments');
+    }
     const { period, start, end } = this.resolveRevenuePeriod(month);
     const dryRun = options.dryRun === true;
 

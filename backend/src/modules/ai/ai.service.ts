@@ -1,3 +1,4 @@
+import { isAlpha, requireReleaseFeature } from '../../config/release-policy';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import OpenAI from 'openai';
@@ -11,22 +12,31 @@ interface IceBreakerResponse {
 
 @Injectable()
 export class AiService {
-  private openai: OpenAI;
+  private openai?: OpenAI;
 
   constructor(
     private configService: ConfigService,
     @InjectRepository(User)
     private userRepository: Repository<User>,
-  ) {
-    this.openai = new OpenAI({
-      apiKey: this.configService.get<string>('openai.apiKey') || 'placeholder',
-    });
+  ) {}
+
+  private get client(): OpenAI {
+    requireReleaseFeature('openai');
+    if (!this.openai) {
+      const apiKey = this.configService.get<string>('openai.apiKey');
+      if (!apiKey) {
+        throw new Error('OpenAI is not configured');
+      }
+      this.openai = new OpenAI({ apiKey });
+    }
+    return this.openai;
   }
 
   /**
    * Generate a user bio suggestion using OpenAI based on their lifestyle tags.
    */
   async generateBioSuggestion(userId: string): Promise<string> {
+    requireReleaseFeature('openai');
     const user = await this.userRepository.findOne({ where: { id: userId } });
     if (!user) return '';
 
@@ -35,7 +45,7 @@ export class AiService {
       User details: name=${user.displayName}, tags=[${tags}].
       Make it warm, genuine, and show personality. No clichés.`;
 
-    const response = await this.openai.chat.completions.create({
+    const response = await this.client.chat.completions.create({
       model: 'gpt-4o-mini',
       messages: [{ role: 'user', content: prompt }],
       max_tokens: 200,
@@ -51,6 +61,8 @@ export class AiService {
     userId: string,
     targetUserId: string,
   ): Promise<string[]> {
+    if (isAlpha()) return this.getDefaultIceBreakers();
+
     const [user, target] = await Promise.all([
       this.userRepository.findOne({
         where: { id: userId },
@@ -80,7 +92,7 @@ export class AiService {
     Return exactly 3 messages as a JSON array of strings. Be clever, warm, and avoid cheesy lines.`;
 
     try {
-      const response = await this.openai.chat.completions.create({
+      const response = await this.client.chat.completions.create({
         model: 'gpt-4o-mini',
         messages: [{ role: 'user', content: prompt }],
         response_format: { type: 'json_object' },
@@ -104,8 +116,9 @@ export class AiService {
    * Returns true if content should be blocked.
    */
   async moderateContent(text: string): Promise<boolean> {
+    requireReleaseFeature('openai');
     try {
-      const response = await this.openai.moderations.create({ input: text });
+      const response = await this.client.moderations.create({ input: text });
       return response.results[0]?.flagged || false;
     } catch {
       return false;
