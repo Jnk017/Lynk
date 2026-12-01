@@ -47,27 +47,111 @@ describe('Alpha business service isolation', () => {
 
   const cases: Array<[string, object, string]> = [
     ['AuthService.loginWithPi', AuthService.prototype, 'loginWithPi'],
-    ['PaymentService.createProviderPayment', PaymentService.prototype, 'createProviderPayment'],
-    ['PaymentService.handleProviderWebhook', PaymentService.prototype, 'handleProviderWebhook'],
-    ['PaymentService.verifyAndCreditPiPayment', PaymentService.prototype, 'verifyAndCreditPiPayment'],
-    ['PaymentService.getCompletedTransactionForUse', PaymentService.prototype, 'getCompletedTransactionForUse'],
-    ['PaymentService.markTransactionConsumed', PaymentService.prototype, 'markTransactionConsumed'],
-    ['PaymentService.transitionTransactionStatus', PaymentService.prototype, 'transitionTransactionStatus'],
-    ['PawapayPaymentProviderStub.createPayment', PawapayPaymentProviderStub.prototype, 'createPayment'],
-    ['PawapayPaymentProviderStub.verifyPayment', PawapayPaymentProviderStub.prototype, 'verifyPayment'],
-    ['PawapayPaymentProviderStub.verifyWebhookSignature', PawapayPaymentProviderStub.prototype, 'verifyWebhookSignature'],
-    ['PawapayPaymentProviderStub.handleWebhook', PawapayPaymentProviderStub.prototype, 'handleWebhook'],
-    ['BinancePayPaymentProviderStub.createPayment', BinancePayPaymentProviderStub.prototype, 'createPayment'],
-    ['BinancePayPaymentProviderStub.createOrder', BinancePayPaymentProviderStub.prototype, 'createOrder'],
-    ['BinancePayPaymentProviderStub.queryOrder', BinancePayPaymentProviderStub.prototype, 'queryOrder'],
-    ['BinancePayPaymentProviderStub.verifyPayment', BinancePayPaymentProviderStub.prototype, 'verifyPayment'],
-    ['BinancePayPaymentProviderStub.verifyOrder', BinancePayPaymentProviderStub.prototype, 'verifyOrder'],
-    ['BinancePayPaymentProviderStub.verifyWebhookSignature', BinancePayPaymentProviderStub.prototype, 'verifyWebhookSignature'],
-    ['BinancePayPaymentProviderStub.handleWebhook', BinancePayPaymentProviderStub.prototype, 'handleWebhook'],
-    ['PiPaymentProvider.createPayment', PiPaymentProvider.prototype, 'createPayment'],
-    ['PiPaymentProvider.verifyPayment', PiPaymentProvider.prototype, 'verifyPayment'],
-    ['PiPaymentProvider.handleWebhook', PiPaymentProvider.prototype, 'handleWebhook'],
-    ['PiApiService.verifyAccessTokenWithMe', PiApiService.prototype, 'verifyAccessTokenWithMe'],
+    [
+      'PaymentService.createProviderPayment',
+      PaymentService.prototype,
+      'createProviderPayment',
+    ],
+    [
+      'PaymentService.handleProviderWebhook',
+      PaymentService.prototype,
+      'handleProviderWebhook',
+    ],
+    [
+      'PaymentService.verifyAndCreditPiPayment',
+      PaymentService.prototype,
+      'verifyAndCreditPiPayment',
+    ],
+    [
+      'PaymentService.getCompletedTransactionForUse',
+      PaymentService.prototype,
+      'getCompletedTransactionForUse',
+    ],
+    [
+      'PaymentService.markTransactionConsumed',
+      PaymentService.prototype,
+      'markTransactionConsumed',
+    ],
+    [
+      'PaymentService.transitionTransactionStatus',
+      PaymentService.prototype,
+      'transitionTransactionStatus',
+    ],
+    [
+      'PawapayPaymentProviderStub.createPayment',
+      PawapayPaymentProviderStub.prototype,
+      'createPayment',
+    ],
+    [
+      'PawapayPaymentProviderStub.verifyPayment',
+      PawapayPaymentProviderStub.prototype,
+      'verifyPayment',
+    ],
+    [
+      'PawapayPaymentProviderStub.verifyWebhookSignature',
+      PawapayPaymentProviderStub.prototype,
+      'verifyWebhookSignature',
+    ],
+    [
+      'PawapayPaymentProviderStub.handleWebhook',
+      PawapayPaymentProviderStub.prototype,
+      'handleWebhook',
+    ],
+    [
+      'BinancePayPaymentProviderStub.createPayment',
+      BinancePayPaymentProviderStub.prototype,
+      'createPayment',
+    ],
+    [
+      'BinancePayPaymentProviderStub.createOrder',
+      BinancePayPaymentProviderStub.prototype,
+      'createOrder',
+    ],
+    [
+      'BinancePayPaymentProviderStub.queryOrder',
+      BinancePayPaymentProviderStub.prototype,
+      'queryOrder',
+    ],
+    [
+      'BinancePayPaymentProviderStub.verifyPayment',
+      BinancePayPaymentProviderStub.prototype,
+      'verifyPayment',
+    ],
+    [
+      'BinancePayPaymentProviderStub.verifyOrder',
+      BinancePayPaymentProviderStub.prototype,
+      'verifyOrder',
+    ],
+    [
+      'BinancePayPaymentProviderStub.verifyWebhookSignature',
+      BinancePayPaymentProviderStub.prototype,
+      'verifyWebhookSignature',
+    ],
+    [
+      'BinancePayPaymentProviderStub.handleWebhook',
+      BinancePayPaymentProviderStub.prototype,
+      'handleWebhook',
+    ],
+    [
+      'PiPaymentProvider.createPayment',
+      PiPaymentProvider.prototype,
+      'createPayment',
+    ],
+    [
+      'PiPaymentProvider.verifyPayment',
+      PiPaymentProvider.prototype,
+      'verifyPayment',
+    ],
+    [
+      'PiPaymentProvider.handleWebhook',
+      PiPaymentProvider.prototype,
+      'handleWebhook',
+    ],
+    [
+      'PiApiService.verifyAccessTokenWithMe',
+      PiApiService.prototype,
+      'verifyAccessTokenWithMe',
+    ],
     ['PiApiService.approvePayment', PiApiService.prototype, 'approvePayment'],
     ['PiApiService.completePayment', PiApiService.prototype, 'completePayment'],
     ['PiApiService.getPayment', PiApiService.prototype, 'getPayment'],
@@ -77,21 +161,65 @@ describe('Alpha business service isolation', () => {
     ['PiPaymentService.complete', PiPaymentService.prototype, 'complete'],
     ['PiPaymentService.cancel', PiPaymentService.prototype, 'cancel'],
     ['PiPaymentService.error', PiPaymentService.prototype, 'error'],
-    ['PiIncompletePaymentService.recover', PiIncompletePaymentService.prototype, 'recover'],
-    ['SubscriptionService.subscribeToPlan', SubscriptionService.prototype, 'subscribeToPlan'],
+    [
+      'PiIncompletePaymentService.recover',
+      PiIncompletePaymentService.prototype,
+      'recover',
+    ],
+    [
+      'SubscriptionService.subscribeToPlan',
+      SubscriptionService.prototype,
+      'subscribeToPlan',
+    ],
     ['GiftService.sendGift', GiftService.prototype, 'sendGift'],
     ['StakingService.createStake', StakingService.prototype, 'createStake'],
-    ['StakingService.confirmAttendance', StakingService.prototype, 'confirmAttendance'],
-    ['MarriageService.initiateStake', MarriageService.prototype, 'initiateStake'],
+    [
+      'StakingService.confirmAttendance',
+      StakingService.prototype,
+      'confirmAttendance',
+    ],
+    [
+      'MarriageService.initiateStake',
+      MarriageService.prototype,
+      'initiateStake',
+    ],
     ['MarriageService.submitProof', MarriageService.prototype, 'submitProof'],
     ['MarriageService.releaseStake', MarriageService.prototype, 'releaseStake'],
-    ['FounderService.allocateFounderSlot', FounderService.prototype, 'allocateFounderSlot'],
-    ['FounderService.allocateFounderSlotWithManager', FounderService.prototype, 'allocateFounderSlotWithManager'],
-    ['MatchmakingService.startMatchmakingSession', MatchmakingService.prototype, 'startMatchmakingSession'],
-    ['MatchmakingService.dropSessionProfile', MatchmakingService.prototype, 'dropSessionProfile'],
-    ['MatchmakingService.makeFinalChoice', MatchmakingService.prototype, 'makeFinalChoice'],
-    ['ReferralService.distributeMonthlyDividends', ReferralService.prototype, 'distributeMonthlyDividends'],
-    ['AiService.generateBioSuggestion', AiService.prototype, 'generateBioSuggestion'],
+    [
+      'FounderService.allocateFounderSlot',
+      FounderService.prototype,
+      'allocateFounderSlot',
+    ],
+    [
+      'FounderService.allocateFounderSlotWithManager',
+      FounderService.prototype,
+      'allocateFounderSlotWithManager',
+    ],
+    [
+      'MatchmakingService.startMatchmakingSession',
+      MatchmakingService.prototype,
+      'startMatchmakingSession',
+    ],
+    [
+      'MatchmakingService.dropSessionProfile',
+      MatchmakingService.prototype,
+      'dropSessionProfile',
+    ],
+    [
+      'MatchmakingService.makeFinalChoice',
+      MatchmakingService.prototype,
+      'makeFinalChoice',
+    ],
+    [
+      'ReferralService.distributeMonthlyDividends',
+      ReferralService.prototype,
+      'distributeMonthlyDividends',
+    ],
+    [
+      'AiService.generateBioSuggestion',
+      AiService.prototype,
+      'generateBioSuggestion',
+    ],
     ['AiService.moderateContent', AiService.prototype, 'moderateContent'],
   ];
 
@@ -118,7 +246,9 @@ describe('Alpha business service isolation', () => {
 
   it('provides static ice breakers without OpenAI or database access', async () => {
     const service = new AiService(new ConfigService(), {} as Repository<User>);
-    await expect(service.generateIceBreakers('a', 'b')).resolves.toHaveLength(3);
+    await expect(service.generateIceBreakers('a', 'b')).resolves.toHaveLength(
+      3,
+    );
     expect(Reflect.get(service, 'openai')).toBeUndefined();
   });
 });
