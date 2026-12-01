@@ -1,3 +1,4 @@
+import { requireReleaseFeature } from '../../../config/release-policy';
 import { Injectable } from '@nestjs/common';
 import { AppChannel } from '../../../common/enums';
 import { PiApiService } from './pi-api.service';
@@ -14,6 +15,7 @@ export class PiIncompletePaymentService {
     payment: Record<string, unknown>,
     channel: AppChannel,
   ) {
+    requireReleaseFeature('piNetwork');
     const candidatePaymentId =
       payment.identifier ?? payment.paymentId ?? payment.id;
     const paymentId =

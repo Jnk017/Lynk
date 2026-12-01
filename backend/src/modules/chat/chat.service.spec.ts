@@ -172,3 +172,42 @@ describe('ChatService security and validation', () => {
     );
   });
 });
+
+describe('Alpha chat without external AI', () => {
+  const original = process.env;
+
+  beforeEach(() => {
+    process.env = { ...original, LYNK_RELEASE_STAGE: 'alpha' };
+  });
+
+  afterEach(() => {
+    process.env = original;
+  });
+
+  it('keeps participant and moderation checks without calling OpenAI', async () => {
+    const {
+      service,
+      participantRepository,
+      aiService,
+      messageRepository,
+      moderationService,
+    } = createService();
+    participantRepository.findOne.mockResolvedValueOnce({
+      userId: 'user-a',
+      chatRoomId: 'room-1',
+    } as ChatParticipant);
+    participantRepository.find.mockResolvedValueOnce([
+      { userId: 'user-a', chatRoomId: 'room-1' } as ChatParticipant,
+      { userId: 'user-b', chatRoomId: 'room-1' } as ChatParticipant,
+    ]);
+
+    await service.sendMessage('user-a', 'room-1', 'hello', MessageType.TEXT);
+
+    expect(moderationService.assertInteractionAllowed).toHaveBeenCalledWith(
+      'user-a',
+      'user-b',
+    );
+    expect(aiService.moderateContent).not.toHaveBeenCalled();
+    expect(messageRepository.save).toHaveBeenCalledTimes(1);
+  });
+});

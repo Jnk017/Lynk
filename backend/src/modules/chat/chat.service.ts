@@ -1,3 +1,4 @@
+import { isAlpha } from '../../config/release-policy';
 import {
   Injectable,
   Optional,
@@ -122,7 +123,7 @@ export class ChatService {
      * AI moderation: detect explicit or toxic content before saving.
      * In production, pipe through OpenAI Moderation API.
      */
-    if (type === MessageType.TEXT && content) {
+    if (!isAlpha() && type === MessageType.TEXT && content) {
       const isToxic = await this.aiService.moderateContent(content);
       if (isToxic) {
         throw new BadRequestException('Message flagged by content moderation');

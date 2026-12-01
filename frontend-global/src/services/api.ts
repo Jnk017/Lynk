@@ -1,3 +1,4 @@
+import { guardApiRequest, RELEASE_CHANNEL } from './release-capabilities';
 import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
 import * as SecureStore from 'expo-secure-store';
 import { API_BASE_URL } from '../constants/api';
@@ -13,7 +14,7 @@ class ApiService {
   constructor() {
     this.client = axios.create({
       baseURL: API_BASE_URL,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-Lynk-Channel': RELEASE_CHANNEL },
       timeout: 30000,
     });
 
@@ -22,6 +23,8 @@ class ApiService {
 
   private setupInterceptors() {
     this.client.interceptors.request.use(async (config) => {
+      await guardApiRequest(config.url ?? '', config.method);
+      config.headers.set('X-Lynk-Channel', RELEASE_CHANNEL);
       const token = await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
@@ -48,7 +51,7 @@ class ApiService {
           this.isRefreshing = true;
           try {
             const refreshToken = await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
-            const response = await axios.post(`${API_BASE_URL}/auth/refresh`, { refreshToken });
+            const response = await axios.post(`${API_BASE_URL}/auth/refresh`, { refreshToken }, { headers: { 'X-Lynk-Channel': RELEASE_CHANNEL } });
             const { accessToken, refreshToken: rotatedRefreshToken } = response.data;
 
             await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, accessToken);

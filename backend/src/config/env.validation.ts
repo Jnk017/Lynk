@@ -1,3 +1,4 @@
+import { releasePolicy } from './release-policy';
 import { credentialSource } from './secrets/runtime-secrets';
 
 const PRODUCTION = 'production';
@@ -26,6 +27,7 @@ function requireStrongSecret(name: string): string {
 
 export function validateProductionEnv(): void {
   const source = credentialSource();
+  const policy = releasePolicy();
 
   if (process.env.NODE_ENV !== PRODUCTION) return;
 
@@ -35,11 +37,20 @@ export function validateProductionEnv(): void {
     requireStrongSecret('DB_PASSWORD');
   }
   requireEnv('ALLOWED_ORIGINS');
-  requireEnv('PI_API_KEY');
-  requireEnv('PAWAPAY_API_KEY');
-  requireStrongSecret('PAWAPAY_WEBHOOK_SECRET');
-  requireEnv('BINANCE_PAY_API_KEY');
-  requireStrongSecret('BINANCE_PAY_SECRET_KEY');
+  if (policy.piNetwork) {
+    requireEnv('PI_API_KEY');
+  }
+  if (policy.pawapay) {
+    requireEnv('PAWAPAY_API_KEY');
+    requireStrongSecret('PAWAPAY_WEBHOOK_SECRET');
+  }
+  if (policy.binancePay) {
+    requireEnv('BINANCE_PAY_API_KEY');
+    requireStrongSecret('BINANCE_PAY_SECRET_KEY');
+  }
+  if (policy.openai) {
+    requireEnv('OPENAI_API_KEY');
+  }
 
   if (process.env.DB_SYNCHRONIZE === 'true') {
     throw new Error('DB_SYNCHRONIZE must never be true in production');

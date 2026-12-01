@@ -1,3 +1,4 @@
+import { ReleaseCapabilitiesController } from './config/release-capabilities.controller';
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -66,6 +67,7 @@ import { PiModule } from './modules/pi/pi.module';
 import { ChannelMiddleware } from './common/channel/channel.middleware';
 
 @Module({
+  controllers: [ReleaseCapabilitiesController],
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,

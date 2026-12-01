@@ -1,3 +1,4 @@
+import { requireReleaseFeature } from '../../../config/release-policy';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import axios, { AxiosInstance } from 'axios';
@@ -27,6 +28,7 @@ export class PawapayPaymentProviderStub implements PaymentProvider {
   }
 
   async createPayment(input: CreatePaymentInput): Promise<CreatePaymentResult> {
+    requireReleaseFeature('pawapay');
     this.assertValidCreatePayment(input);
     if (
       (this.configService.get<string>('nodeEnv') || 'development') ===
@@ -86,6 +88,7 @@ export class PawapayPaymentProviderStub implements PaymentProvider {
   }
 
   async verifyPayment(input: VerifyPaymentInput): Promise<VerifyPaymentResult> {
+    requireReleaseFeature('pawapay');
     if (!input.externalRef)
       throw new BadRequestException('externalRef is required');
     const response = await this.client.get(
@@ -104,6 +107,7 @@ export class PawapayPaymentProviderStub implements PaymentProvider {
     payload: unknown,
     headers: Record<string, string>,
   ): boolean {
+    requireReleaseFeature('pawapay');
     const secret =
       this.configService.get<string>('pawapay.webhookSecret') || '';
     if (!secret && this.isTestMode()) return true;
@@ -128,6 +132,7 @@ export class PawapayPaymentProviderStub implements PaymentProvider {
     payload: unknown,
     headers: Record<string, string>,
   ): Promise<WebhookResult> {
+    requireReleaseFeature('pawapay');
     if (!this.verifyWebhookSignature(payload, headers))
       throw new BadRequestException('Invalid Pawapay webhook signature');
     const data = this.asRecord(payload);

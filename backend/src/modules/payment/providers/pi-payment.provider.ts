@@ -1,3 +1,4 @@
+import { requireReleaseFeature } from '../../../config/release-policy';
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
@@ -32,6 +33,7 @@ export class PiPaymentProvider implements PaymentProvider {
   constructor(private readonly configService: ConfigService) {}
 
   createPayment(input: CreatePaymentInput): Promise<CreatePaymentResult> {
+    requireReleaseFeature('piNetwork');
     return Promise.resolve({
       provider: TransactionProvider.PI_NETWORK,
       externalRef: `pi_pending_${input.userId}_${Date.now()}`,
@@ -40,6 +42,7 @@ export class PiPaymentProvider implements PaymentProvider {
   }
 
   async verifyPayment(input: VerifyPaymentInput): Promise<VerifyPaymentResult> {
+    requireReleaseFeature('piNetwork');
     const apiKey = this.configService.get<string>('pi.apiKey');
     const baseUrl =
       this.configService.get<string>('pi.apiBaseUrl') ||
@@ -84,6 +87,7 @@ export class PiPaymentProvider implements PaymentProvider {
   }
 
   handleWebhook(payload: unknown): Promise<WebhookResult> {
+    requireReleaseFeature('piNetwork');
     const data = payload as PiPaymentResponse;
     return Promise.resolve({
       provider: TransactionProvider.PI_NETWORK,

@@ -1,3 +1,4 @@
+import { requireReleaseFeature } from '../../config/release-policy';
 import {
   Injectable,
   NotFoundException,
@@ -34,6 +35,7 @@ export class GiftService {
     currency: TransactionCurrency,
     message?: string,
   ): Promise<GiftSent> {
+    requireReleaseFeature('realPayments');
     const [sender, receiver, gift] = await Promise.all([
       this.userRepository.findOne({ where: { id: senderId } }),
       this.userRepository.findOne({ where: { id: receiverId } }),

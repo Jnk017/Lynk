@@ -1,12 +1,10 @@
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://api.lynkapp.com/api/v1';
+import { API_BASE_URL } from '../../constants/api';
+import { guardApiRequest, RELEASE_CHANNEL } from '../release-capabilities';
 
 export async function lynkApi(path: string, init: RequestInit = {}) {
-  return fetch(`${API_URL}${path}`, {
-    ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Lynk-Channel': 'pi',
-      ...(init.headers || {}),
-    },
-  });
+  await guardApiRequest(path, init.method);
+  const headers = new Headers(init.headers);
+  if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+  headers.set('X-Lynk-Channel', RELEASE_CHANNEL);
+  return fetch(`${API_BASE_URL.replace(/\/$/, '')}${path}`, { ...init, headers });
 }
