@@ -15,6 +15,8 @@ interface ErrorResponseBody {
   statusCode: number;
   message: string | string[];
   error?: string;
+  code?: string;
+  feature?: string;
   path: string;
   requestId?: string;
   timestamp: string;
@@ -81,12 +83,18 @@ export class HttpExceptionFilter implements ExceptionFilter {
       const responseBody = exceptionResponse as {
         message?: string | string[];
         error?: string;
+        code?: unknown;
+        feature?: unknown;
       };
 
       return {
         statusCode: status,
         message: responseBody.message || fallbackMessage,
         error: responseBody.error,
+        ...(responseBody.code === 'FEATURE_DISABLED' &&
+        typeof responseBody.feature === 'string'
+          ? { code: 'FEATURE_DISABLED', feature: responseBody.feature }
+          : {}),
         path,
         requestId,
         timestamp: new Date().toISOString(),
