@@ -1,3 +1,4 @@
+import { useReleaseCapabilities } from '../../src/hooks/useReleaseCapabilities';
 import React, { useRef, useEffect } from 'react';
 import {
   View,
@@ -64,6 +65,8 @@ function AnimatedLogo() {
 }
 
 export default function WelcomeScreen() {
+  const release = useReleaseCapabilities();
+  const founderEnabled = release.allows('founderRewards');
   const fadeIn = useSharedValue(0);
 
   useEffect(() => {
@@ -98,7 +101,7 @@ export default function WelcomeScreen() {
             </Text>
           </View>
 
-          <View style={styles.statsRow}>
+          {founderEnabled ? <View style={styles.statsRow}>
             <View style={styles.stat}>
               <Text style={styles.statNumber}>2500</Text>
               <Text style={styles.statLabel}>Founder Spots</Text>
@@ -111,9 +114,9 @@ export default function WelcomeScreen() {
             <View style={styles.statDivider} />
             <View style={styles.stat}>
               <Text style={styles.statNumber}>Web3</Text>
-              <Text style={styles.statLabel}>Pi Network</Text>
+              <Text style={styles.statLabel}>Lynk Global</Text>
             </View>
-          </View>
+          </View> : <Text style={styles.description}>{release.capabilities?.releaseStage === 'alpha' ? 'Closed Alpha · Payments, Founder rewards, Pi Network and AI are unavailable.' : 'Commercial features are currently unavailable.'}</Text>}
 
           <View style={styles.buttons}>
             <NeonButton
@@ -129,12 +132,7 @@ export default function WelcomeScreen() {
               size="lg"
               style={{ marginTop: SPACING.md }}
             />
-            <TouchableOpacity
-              style={styles.piButton}
-              onPress={() => router.push('/auth/pi-auth')}
-            >
-              <Text style={styles.piText}>🥧 Continue with Pi Network</Text>
-            </TouchableOpacity>
+
           </View>
 
           <Text style={styles.terms}>

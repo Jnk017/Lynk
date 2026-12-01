@@ -1,3 +1,4 @@
+import { useReleaseCapabilities } from '../../src/hooks/useReleaseCapabilities';
 import React, { useState } from "react";
 import {
   View,
@@ -25,6 +26,7 @@ import {
 
 export default function RegisterScreen() {
   const { register } = useAuth();
+  const release = useReleaseCapabilities();
   const [form, setForm] = useState({
     displayName: "",
     email: "",
@@ -114,7 +116,7 @@ export default function RegisterScreen() {
             <View style={styles.header}>
               <Text style={styles.title}>Join Lynk</Text>
               <Text style={styles.subtitle}>
-                First 2500 members become permanent Founders 👑
+                {release.allows('founderRewards') ? 'Founder program available' : 'Join the closed test community. No financial rights are granted in Alpha.'}
               </Text>
             </View>
 

@@ -1,3 +1,4 @@
+import { useReleaseCapabilities } from '../../src/hooks/useReleaseCapabilities';
 import React, { useState } from 'react';
 import {
   View,
@@ -30,6 +31,8 @@ interface FounderRevenueDistribution extends RevenueDistribution {
 }
 
 export default function ReferralScreen() {
+  const release = useReleaseCapabilities();
+  const rewardsEnabled = release.allows('founderRewards');
   const [shareError, setShareError] = useState<string | null>(null);
   const {
     data: stats,
@@ -45,11 +48,13 @@ export default function ReferralScreen() {
 
   const { data: distributions = [], isError: distributionsError } = useQuery<FounderRevenueDistribution[]>({
     queryKey: ['distributions'],
+    enabled: rewardsEnabled,
     queryFn: () => api.get<FounderRevenueDistribution[]>(API_ENDPOINTS.referral.distributions),
   });
 
   const { data: pools = [], isError: poolsError } = useQuery<RevenuePool[]>({
     queryKey: ['revenuePools'],
+    enabled: rewardsEnabled,
     queryFn: () => api.get<RevenuePool[]>(API_ENDPOINTS.referral.pools),
   });
 
@@ -61,7 +66,7 @@ export default function ReferralScreen() {
     try {
       setShareError(null);
       await Share.share({
-        message: `Join Lynk – the premium Web3 dating app! Use my referral code ${stats.referralCode} to register. First 2500 members become permanent Founders with 5% revenue sharing! https://lynk.app/r/${stats.referralCode}`,
+        message: `Join Lynk – the premium Web3 dating app! Use my referral code ${stats.referralCode} to register. https://lynk.app/r/${stats.referralCode}`,
       });
     } catch (error) {
       setShareError(getErrorMessage(error, 'Unable to open the share sheet.'));
@@ -79,14 +84,14 @@ export default function ReferralScreen() {
           <TouchableOpacity onPress={() => router.back()}>
             <Text style={styles.backText}>←</Text>
           </TouchableOpacity>
-          <Text style={styles.title}>Founder Dashboard</Text>
+          <Text style={styles.title}>{rewardsEnabled ? 'Founder Dashboard' : 'Referrals'}</Text>
           <View style={{ width: 24 }} />
         </View>
 
         <ScrollView contentContainerStyle={styles.scroll}>
           {statsLoading ? (
             <GlassCard>
-              <Text style={styles.sectionTitle}>Loading founder dashboard...</Text>
+              <Text style={styles.sectionTitle}>Loading referral information...</Text>
             </GlassCard>
           ) : statsError ? (
             <GlassCard style={styles.errorCard}>
@@ -96,7 +101,9 @@ export default function ReferralScreen() {
           ) : null}
 
           {/* Founder status card */}
-          {!statsLoading && !statsError && stats?.isFounder ? (
+          {!rewardsEnabled ? (
+            <GlassCard><Text style={styles.nonFounderText}>Founder allocation and revenue sharing are unavailable in this release. Referrals do not grant financial rights during Alpha.</Text></GlassCard>
+          ) : !statsLoading && !statsError && stats?.isFounder ? (
             <GlassCard style={[styles.founderCard, SHADOWS.goldGlow]}>
               <Text style={styles.founderTitle}>👑 Founder #{stats.founderRank}</Text>
               <Text style={styles.founderStatus}>
@@ -152,7 +159,7 @@ export default function ReferralScreen() {
             {[
               { label: 'Total Referrals', value: stats?.totalReferrals || 0 },
               { label: 'Verified Referrals', value: stats?.verifiedReferrals || 0 },
-              { label: 'Qualifying for Rev. Share', value: stats?.qualifyingReferrals || 0 },
+              ...(rewardsEnabled ? [{ label: 'Qualifying for Rev. Share', value: stats?.qualifyingReferrals || 0 }] : []),
             ].map((item) => (
               <View key={item.label} style={styles.statRow}>
                 <Text style={styles.statLabel}>{item.label}</Text>
@@ -162,12 +169,12 @@ export default function ReferralScreen() {
           </GlassCard>
           )}
 
-          {(poolsError || distributionsError) && (
+          {rewardsEnabled && (poolsError || distributionsError) && (
             <Text style={styles.errorText}>Some revenue history could not be loaded.</Text>
           )}
 
           {/* Revenue pools history */}
-          {pools.length > 0 && (
+          {rewardsEnabled && pools.length > 0 && (
             <View>
               <Text style={styles.sectionHeader}>Revenue Pool History</Text>
               {pools.map((pool: RevenuePool) => (
@@ -200,7 +207,7 @@ export default function ReferralScreen() {
           )}
 
           {/* Recent distributions */}
-          {distributions.length > 0 && (
+          {rewardsEnabled && distributions.length > 0 && (
             <View>
               <Text style={styles.sectionHeader}>My Distributions</Text>
               {distributions.slice(0, 5).map((dist: FounderRevenueDistribution) => (

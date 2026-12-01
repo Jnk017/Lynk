@@ -12,7 +12,7 @@ export function useReleaseCapabilities() {
     refetchOnMount: 'always',
     refetchInterval: 30000,
   });
-  const capabilities = query.isError || query.isFetching ? undefined : query.data;
+  const capabilities = query.isError ? undefined : query.data;
   return {
     ...query,
     capabilities,
