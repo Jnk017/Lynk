@@ -1,3 +1,4 @@
+import { requireReleaseFeature } from '../../../config/release-policy';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import axios, { AxiosInstance } from 'axios';
@@ -23,10 +24,12 @@ export class BinancePayPaymentProviderStub implements PaymentProvider {
   }
 
   createPayment(input: CreatePaymentInput): Promise<CreatePaymentResult> {
+    requireReleaseFeature('binancePay');
     return this.createOrder(input);
   }
 
   async createOrder(input: CreatePaymentInput): Promise<CreatePaymentResult> {
+    requireReleaseFeature('binancePay');
     if (!input.userId || !Number.isFinite(input.amount) || input.amount <= 0)
       throw new BadRequestException('Valid userId and amount are required');
     if (this.isTestMode()) {
@@ -79,6 +82,7 @@ export class BinancePayPaymentProviderStub implements PaymentProvider {
   }
 
   async queryOrder(externalRef: string): Promise<Record<string, unknown>> {
+    requireReleaseFeature('binancePay');
     const payload = { prepayId: externalRef };
     const response = await this.client.post(
       '/binancepay/openapi/v2/order/query',
@@ -95,10 +99,12 @@ export class BinancePayPaymentProviderStub implements PaymentProvider {
   }
 
   async verifyPayment(input: VerifyPaymentInput): Promise<VerifyPaymentResult> {
+    requireReleaseFeature('binancePay');
     return this.verifyOrder(input);
   }
 
   async verifyOrder(input: VerifyPaymentInput): Promise<VerifyPaymentResult> {
+    requireReleaseFeature('binancePay');
     if (!input.externalRef)
       throw new BadRequestException('externalRef is required');
     const data = await this.queryOrder(input.externalRef);
@@ -121,6 +127,7 @@ export class BinancePayPaymentProviderStub implements PaymentProvider {
     payload: unknown,
     headers: Record<string, string>,
   ): boolean {
+    requireReleaseFeature('binancePay');
     const secret = this.configService.get<string>('binancePay.secretKey') || '';
     if (!secret && this.isTestMode()) return true;
     if (!secret)
@@ -150,6 +157,7 @@ export class BinancePayPaymentProviderStub implements PaymentProvider {
     payload: unknown,
     headers: Record<string, string>,
   ): Promise<WebhookResult> {
+    requireReleaseFeature('binancePay');
     if (!this.verifyWebhookSignature(payload, headers))
       throw new BadRequestException('Invalid Binance Pay webhook signature');
     const data =

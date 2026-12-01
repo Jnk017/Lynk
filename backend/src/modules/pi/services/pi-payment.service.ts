@@ -1,3 +1,4 @@
+import { requireReleaseFeature } from '../../../config/release-policy';
 import {
   BadRequestException,
   Injectable,
@@ -29,6 +30,7 @@ export class PiPaymentService {
   }
 
   async approve(userId: string, dto: PiApprovePaymentDto, channel: AppChannel) {
+    requireReleaseFeature('piNetwork');
     this.assertPi(channel);
     let payment = await this.payments.findOne({
       where: { paymentId: dto.paymentId },
@@ -64,6 +66,7 @@ export class PiPaymentService {
     dto: PiCompletePaymentDto,
     channel: AppChannel,
   ) {
+    requireReleaseFeature('piNetwork');
     this.assertPi(channel);
     const payment = await this.payments.findOne({
       where: { paymentId: dto.paymentId },
@@ -90,6 +93,7 @@ export class PiPaymentService {
   }
 
   async cancel(userId: string, dto: PiCancelPaymentDto, channel: AppChannel) {
+    requireReleaseFeature('piNetwork');
     this.assertPi(channel);
     return this.terminal(userId, dto.paymentId, PiPaymentStatus.CANCELLED, {
       cancelledAt: new Date(),
@@ -97,6 +101,7 @@ export class PiPaymentService {
   }
 
   async error(userId: string, dto: PiErrorPaymentDto, channel: AppChannel) {
+    requireReleaseFeature('piNetwork');
     this.assertPi(channel);
     return this.terminal(userId, dto.paymentId, PiPaymentStatus.FAILED, {
       failedAt: new Date(),

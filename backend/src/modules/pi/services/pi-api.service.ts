@@ -1,3 +1,4 @@
+import { requireReleaseFeature } from '../../../config/release-policy';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
@@ -24,6 +25,7 @@ export class PiApiService {
   async verifyAccessTokenWithMe(
     accessToken: string,
   ): Promise<{ uid: string; username?: string }> {
+    requireReleaseFeature('piNetwork');
     const res = await fetch(`${this.baseUrl}/v2/me`, {
       headers: this.headers({ Authorization: `Bearer ${accessToken}` }),
     });
@@ -32,18 +34,22 @@ export class PiApiService {
     return res.json() as Promise<{ uid: string; username?: string }>;
   }
   async approvePayment(paymentId: string): Promise<Record<string, unknown>> {
+    requireReleaseFeature('piNetwork');
     return this.post(`/v2/payments/${paymentId}/approve`, {});
   }
   async completePayment(
     paymentId: string,
     txid: string,
   ): Promise<Record<string, unknown>> {
+    requireReleaseFeature('piNetwork');
     return this.post(`/v2/payments/${paymentId}/complete`, { txid });
   }
   async getPayment(paymentId: string): Promise<Record<string, unknown>> {
+    requireReleaseFeature('piNetwork');
     return this.get(`/v2/payments/${paymentId}`);
   }
   async cancelPayment(paymentId: string): Promise<Record<string, unknown>> {
+    requireReleaseFeature('piNetwork');
     return this.post(`/v2/payments/${paymentId}/cancel`, {});
   }
   private async get(path: string): Promise<Record<string, unknown>> {

@@ -1,3 +1,4 @@
+import { requireReleaseFeature } from '../../config/release-policy';
 import {
   BadRequestException,
   Injectable,
@@ -57,6 +58,7 @@ export class PaymentService {
     type: TransactionType,
     metadata: Record<string, unknown> = {},
   ) {
+    requireReleaseFeature('realPayments');
     this.assertValidAmount(amount);
     const paymentProvider = this.getPaymentProvider(provider);
     const result = await paymentProvider.createPayment({
@@ -89,6 +91,7 @@ export class PaymentService {
     payload: unknown,
     headers: Record<string, string>,
   ): Promise<WebhookResult & { duplicate: boolean; logId?: string }> {
+    requireReleaseFeature('realPayments');
     const paymentProvider = this.getPaymentProvider(provider);
     const webhookResult = await paymentProvider.handleWebhook(payload, headers);
     const externalEventId =
@@ -119,6 +122,7 @@ export class PaymentService {
     piPaymentId: string,
     type: TransactionType,
   ): Promise<Transaction> {
+    requireReleaseFeature('realPayments');
     const user = await this.userRepository.findOne({ where: { id: userId } });
     if (!user) throw new NotFoundException('User not found');
     if (!user.piWalletAddress) {
@@ -167,6 +171,7 @@ export class PaymentService {
     transactionId: string,
     type: TransactionType,
   ): Promise<Transaction> {
+    requireReleaseFeature('realPayments');
     const transaction = await this.transactionRepository.findOne({
       where: {
         id: transactionId,
@@ -190,6 +195,7 @@ export class PaymentService {
     transactionId: string,
     metadata: Record<string, unknown>,
   ): Promise<void> {
+    requireReleaseFeature('realPayments');
     const transaction = await this.transactionRepository.findOne({
       where: { id: transactionId },
     });
@@ -218,6 +224,7 @@ export class PaymentService {
     transactionId: string,
     nextStatus: TransactionStatus,
   ): Promise<Transaction> {
+    requireReleaseFeature('realPayments');
     const transaction = await this.transactionRepository.findOne({
       where: { id: transactionId },
     });
