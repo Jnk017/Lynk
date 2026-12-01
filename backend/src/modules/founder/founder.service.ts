@@ -1,3 +1,4 @@
+import { requireReleaseFeature } from '../../config/release-policy';
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, Repository } from 'typeorm';
@@ -18,6 +19,7 @@ export class FounderService {
   ) {}
 
   async allocateFounderSlot(userId: string): Promise<Founder> {
+    requireReleaseFeature('realPayments');
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
@@ -41,6 +43,7 @@ export class FounderService {
     manager: EntityManager,
     userId: string,
   ): Promise<Founder> {
+    requireReleaseFeature('realPayments');
     await manager.query(
       `SELECT pg_advisory_xact_lock(hashtext('lynk_founder_allocation'))`,
     );

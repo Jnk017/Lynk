@@ -1,3 +1,4 @@
+import { requireReleaseFeature } from '../../../config/release-policy';
 import {
   BadRequestException,
   ConflictException,
@@ -20,6 +21,7 @@ export class PiAuthService {
     private jwt: JwtService,
   ) {}
   async login(dto: PiLoginDto, channel: AppChannel) {
+    requireReleaseFeature('piNetwork');
     if (
       channel !== AppChannel.PI_ECOSYSTEM &&
       process.env.GLOBAL_PI_AUTH_ENABLED !== 'true'

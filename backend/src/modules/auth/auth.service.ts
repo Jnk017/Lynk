@@ -1,3 +1,4 @@
+import { isAlpha, requireReleaseFeature } from '../../config/release-policy';
 import {
   Injectable,
   ConflictException,
@@ -120,10 +121,12 @@ export class AuthService {
           : []),
       ]);
 
-      await this.founderService.allocateFounderSlotWithManager(
-        queryRunner.manager,
-        savedUser.id,
-      );
+      if (!isAlpha()) {
+        await this.founderService.allocateFounderSlotWithManager(
+          queryRunner.manager,
+          savedUser.id,
+        );
+      }
 
       if (referredBy) {
         await queryRunner.manager.save(ReferralLog, {
@@ -232,6 +235,7 @@ export class AuthService {
   }
 
   async loginWithPi(dto: PiAuthDto, context: AuthSessionContext = {}) {
+    requireReleaseFeature('piNetwork');
     const piUser = await this.verifyPiToken(dto.accessToken);
     if (dto.uid !== piUser.uid) {
       throw new UnauthorizedException('Invalid Pi identity');

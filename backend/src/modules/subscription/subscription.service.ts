@@ -1,3 +1,4 @@
+import { requireReleaseFeature } from '../../config/release-policy';
 import {
   Injectable,
   NotFoundException,
@@ -45,6 +46,7 @@ export class SubscriptionService {
     tier: SubscriptionTier,
     paymentTransactionId?: string,
   ): Promise<User> {
+    requireReleaseFeature('realPayments');
     const plan = await this.getPlanByTier(tier);
     const expectedPrice = Number(SUBSCRIPTION_PRICES[tier] || 0);
 
